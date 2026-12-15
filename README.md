@@ -25,65 +25,44 @@ __mysql__: 8.4
 El código fuente se encuentra en el paquete:   
 software.ulpgc.katas
 
+### Requisito
+Antes de ejecutar el código se debe crear el directorio /db/sqlite a partir de la raíz del proyecto
+
 ---
 
 ## 3. Estructura del proyecto y clases principales
 
+- __Main__: guarda datos de ejemplo en una base de datos SQLite y después los copia a una base de datos MySQL
+
 ### architecture
 - __Person__: record que modela a una persona con un id, nombre y cumpleaños
-- __PersonStore__: crea e inicia un webservice con los argumentos
+- __PersonStore__: interfaz con los métodos para trabajar con las bases de datos
 
 ### infrastructure
-- __Compose.yaml__: configuración de los puertos, el consul y nginx
-- __Start.sh__: comandos para ejecutar los servicios
-- __Webservice.conf__: configuración de rutas de nginx
+- __SqlPersonStore__: implementación de PersonStore para establecer la conexión y trabajar con la base de datos. Define la interfaz SqlDialect
+- __MySqlDialect__: adaptador que define sentencias para manipular la base de datos SQLite, implementa la interfaz SqlDialect
+- __SqliteDialect__: adaptador que define sentencias para manipular la base de datos MySQL, implementa la interfaz SqlDialect
 
 ---
 
 ## 4. Compilación y ejecución
 Desde IntelliJ IDEA:
 1. Abrir Docker desktop
-2. Abrir una terminal en la carpeta load-balancer de kata5 en IntelliJ IDEA.
-3. ejecutar el comando: docker compose up -d --wait
-5. Ejecutar la clase Main de fibonacci-client utilizando el icono de ejecución del entorno.
-6. Activar los servicios (ejecutar cada uno en una terminal diferente):
-* java -jar ../fibonacci-service/target/fibonacci-service-1.0.jar v1-1 localhost 8081 http://localhost:8500 fibonacci_service_v1 &
-* java -jar ../fibonacci-service/target/fibonacci-service-1.0.jar v1-2 localhost 8082 http://localhost:8500 fibonacci_service_v1 &
-* java -jar ../fibonacci-service/target/fibonacci-service-1.0.jar v2-1 localhost 8091 http://localhost:8500 fibonacci_service_v2 &
-* java -jar ../fibonacci-service/target/fibonacci-service-1.0.jar v2-2 localhost 8092 http://localhost:8500 fibonacci_service_v2 &
-
----
-
-## 5. puertos y topología de red
-Todos los contenedores operan dentro de una misma red interna de Docker
-- Nginx: puerto host 8080, puerto interno 80
-- Consul: puerto host 8500, puerto interno 8500, 8600
-- Réplicas upstream versión 1: puertos internos 8081, 8082
-- Réplicas upstream versión 2: puertos internos 8091, 8092
+2. Ejecutar en una terminal el comando: docker compose up -d
+3. Crear el directorio /db/sqlite
+5. Ejecutar la clase Main del proyecto
+6. Opcionalmente se puede entrar en Adminer para ver el resultado
   
 ---
 
-## 6. Correspondencias entre rutas, upstream y consul
-- versión 1:  
-      *ruta*: /api/v1/fibonacci/  
-      *upstream*: fibonacci_1  
-      *servicio consul*: fibonacci_service_v1  
-- versión 2:  
-      *ruta*: /api/v2/fibonacci/  
-      *upstream*: fibonacci_2  
-      *servicio consul*: fibonacci_service_v2
-  
----
-
-## 7. Flujo Git y repetición
+## 5. Flujo Git y repetición
 La kata se ha repetido 3 veces, visibles en las distintas ramas develop_numeroDeRepeticion
 
 ---
 
-## 8. Verificación de funcionamiento
-La verificación se realizó en el video explicativo
+## 6. Verificación de funcionamiento
+Fotos del estado de la tabla people de la base de datos MySQL antes y después de haber ejecutado la clase Main, como podemos observar los registros se copian correctamente.
 
+<img width="878" height="295" alt="image" src="https://github.com/user-attachments/assets/8783f40b-ec9d-4eff-b7c0-fcc510ed6e6b" />
 
-
-
-
+<img width="851" height="648" alt="image" src="https://github.com/user-attachments/assets/dfd179df-14a3-4c20-b815-f2ecbdf85681" />
